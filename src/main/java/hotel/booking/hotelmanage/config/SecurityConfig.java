@@ -16,22 +16,21 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import hotel.booking.hotelmanage.service.ApplicationUserDetailsService;
 
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
 
     private final UserRepository userRepository;
-
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final ApplicationUserDetailsService userDetailsService;
     @Bean
     public PasswordEncoder passwordEncoder(){
         return new BCryptPasswordEncoder();
 
-    }
-    @Bean
-    public UserDetailsService userDetailsService(){
-        return username -> userRepository.findByEmail(username).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
     }
 
     @Bean
@@ -39,7 +38,7 @@ public class SecurityConfig {
 
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
 
-        authProvider.setUserDetailsService(userDetailsService());
+        authProvider.setUserDetailsService(userDetailsService);
 
         authProvider.setPasswordEncoder(passwordEncoder());
 
@@ -63,8 +62,16 @@ public class SecurityConfig {
                 "/v3/api-docs",
                 "/swagger-resources/**",
                 "/webjars/**").permitAll().anyRequest().authenticated());
+
         http.authenticationProvider(authenticationProvider());
+        http.addFilterBefore(
+                jwtAuthenticationFilter,
+                UsernamePasswordAuthenticationFilter.class
+
+        );
+
         return http.build();
+
 
     }
 
