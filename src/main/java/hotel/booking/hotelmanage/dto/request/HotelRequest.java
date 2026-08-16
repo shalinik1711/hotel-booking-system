@@ -18,7 +18,7 @@ public class HotelRequest {
     private String name;
 
     @NotBlank
-    @Size(max = 250)
+    @Size(max = 255)
     private String location;
 
     @Size(max = 1000)
